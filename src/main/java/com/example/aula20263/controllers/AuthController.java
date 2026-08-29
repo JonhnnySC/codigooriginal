@@ -2,6 +2,8 @@ package com.example.aula20263.controllers;
 
 
 import com.example.aula20263.dto.LoginRequestDto;
+import com.example.aula20263.dto.LoginResponseDto;
+import com.example.aula20263.repository.UsuarioRepository;
 import com.example.aula20263.services.TokenService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -20,16 +22,21 @@ public class AuthController {
     @Autowired
     private TokenService tokenService;
 
+    @Autowired
+    private UsuarioRepository usuarioRepository;
+
 
     @PostMapping("/login")
     @Operation(summary = "Login", description = "Método responsavel por efetuar o login do usuário!")
-    public ResponseEntity<?> login(@RequestBody LoginRequestDto resquest) {
+    public ResponseEntity<?> login(@RequestBody LoginRequestDto request) {
+        //criar um metodo na repoitor para exist aglguma coisa
+        // nao se traz dados do banco de dados pra memoria
+        //a regra de negocio esta no banco de dados
+        if (usuarioRepository.existsUsuarioByEmailAndSenha(request.email(), request.senha())) {
 
-        if (resquest.email().equals("string") && resquest.senha().equals("string")) {
-
-            var token = tokenService.gerarToken(resquest);
-
-            return ResponseEntity.ok(token);
+                var token = tokenService.gerarToken(request);
+            // agora não é mais um nao primitivo
+            return ResponseEntity.ok(new LoginResponseDto(token));
         }
 
         return ResponseEntity.badRequest().body("Usuário ou senha Invalido!");
